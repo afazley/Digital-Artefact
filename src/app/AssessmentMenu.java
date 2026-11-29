@@ -20,8 +20,16 @@ public class AssessmentMenu {
     }
 
     public void start() {
-        controller.setCurrentRole(selectRole());
+        UserRole selectedRole = selectRole();
 
+        if (selectedRole == null) {
+            System.out.println("Goodbye!");
+            scanner.close();
+            return;
+        }
+
+        controller.setCurrentRole(selectedRole);
+        
         while (running) {
             showMenu();
             System.out.print("Choose an option: ");
@@ -113,23 +121,37 @@ public class AssessmentMenu {
     }
 
     private UserRole selectRole() {
+
+        UserRole previousRole = controller.getCurrentRole();
+
         while (true) {
+
             System.out.println("\n--- SELECT ROLE ---");
             System.out.println("1. Employee");
             System.out.println("2. Manager");
-            System.out.print("Choose a role: ");
 
+            if (previousRole == null) {
+                System.out.println("0. Exit");
+            } else {
+                System.out.println("0. Back to main menu");
+            }
+
+            System.out.print("Choose a role: ");
             String choice = scanner.nextLine().trim();
 
-            if (choice.equals("1")) {
-                return UserRole.EMPLOYEE;
-            }
+            switch (choice) {
+                case "1":
+                    return UserRole.EMPLOYEE;
 
-            if (choice.equals("2")) {
-                return UserRole.MANAGER;
-            }
+                case "2":
+                    return UserRole.MANAGER;
 
-            System.out.println("Enter 1 or 2.");
+                case "0":
+                    return previousRole;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
         }
     }
 }

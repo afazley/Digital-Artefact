@@ -293,8 +293,15 @@ public class AssessmentController {
                             + decisions[i].name().replace('_', ' '));
         }
 
+        System.out.println("0. Back without reviewing");
+
         System.out.print("Enter decision: ");
         String input = scanner.nextLine().trim();
+
+        if (input.equals("0")) {
+            System.out.println("Returning without making a decision.");
+            return;
+        }
 
         try {
             int choice = Integer.parseInt(input);
