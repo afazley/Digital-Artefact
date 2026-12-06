@@ -146,7 +146,7 @@ public class ReportGenerator {
             }
 
             System.out.println("Report generated successfully!");
-            System.out.println("Saved as " + file);
+            System.out.println("Saved as " + file.toAbsolutePath());
             return true;
         } catch (IOException e) {
             System.out.println("Error generating report: " + e.getMessage());
