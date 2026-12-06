@@ -45,6 +45,11 @@ public class AssessmentController {
         return selectedAssessment;
     }
 
+    // returns true when at least one assessment is present
+    public boolean hasAssessments() {
+        return !assessments.isEmpty();
+    }
+
     private boolean hasSelectedAssessment() {
         if (selectedAssessment == null) {
             System.out.println(
@@ -92,7 +97,9 @@ public class AssessmentController {
         service.addRisk(selectedAssessment, risk);
 
         System.out.println("Risk successfully saved!");
+        
         System.out.println("Risk score: " + risk.calculateRiskScore());
+        System.out.println("Risk rating: " + risk.getRiskPercentage() + "% of maximum");
         System.out.println("Risk level: " + risk.getRiskLevel());
     }
 

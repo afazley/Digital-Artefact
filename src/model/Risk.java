@@ -20,6 +20,10 @@ public class Risk {
         return probability * impact;
     }
 
+    public int getRiskPercentage() {
+        return (int) Math.round(calculateRiskScore() * 100.0/25);
+    }
+
     public String getRiskLevel() {
 
         int score = calculateRiskScore();

@@ -54,4 +54,11 @@ public class RiskTest {
         assertEquals(25, risk.calculateRiskScore());
         assertEquals("High", risk.getRiskLevel());
     }
+
+    @Test 
+    void riskPercentageCalculatedCorrectly() {
+        Risk risk = new Risk("System downtime", 3, 4, "Rollback plan");
+
+        assertEquals(48, risk.getRiskPercentage());
+    }
 }

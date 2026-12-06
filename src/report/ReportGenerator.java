@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
 import model.ImpactAssessment;
 import model.ProjectChange;
 import model.Risk;
@@ -117,6 +116,7 @@ public class ReportGenerator {
                     writer.println("Probability: " + risk.getProbability());
                     writer.println("Impact: " + risk.getImpact());
                     writer.println("Score: " + risk.calculateRiskScore());
+                    writer.println("Risk rating: " + risk.getRiskPercentage() + "% of maximum");
                     writer.println("Level: " + risk.getRiskLevel());
                     writer.println("Mitigation: " + risk.getMitigation());
                 }

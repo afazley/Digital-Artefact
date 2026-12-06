@@ -79,23 +79,38 @@ public class AssessmentInput {
 
         hint("Who might be affected by this change or involved in it?");
 
-        String name = readRequiredText(
-                "Enter stakeholder name: "
-        );
+        String[] stakeholders = {"Project Manager", "IT Department", "Employees / Staff", "Customers", "Senior Management"};
 
-        hint("What is their responsibility within the project?");
-        String role = readRequiredText(
-                "Enter their role: "
-        );
+        int count = 1;
 
-        hint("Which team or department do they belong to?");
-        String department = readRequiredText(
-                "Enter their department: "
-        );
+        for (String i : stakeholders) {
+            System.out.println(count + ". " + i + " ");
+            count++;
+        }
 
-        return new Stakeholder(name, role, department);
+        System.out.print("Select an option: ");
+        String choice = scanner.nextLine().trim();
+
+        while (true) { 
+            switch (choice) {
+                case "1":
+                    return new Stakeholder("Project Manager", "Project Management", "Management");
+                case "2":
+                    return new Stakeholder("IT Department", "Technical Support", "IT");
+                case "3":
+                    return new Stakeholder("Employees/Staff", "End Users", "Operations");
+                case "4":
+                    return new Stakeholder("Customers", "External Users", "Customer Services");
+                case "5":
+                    return new Stakeholder("Senior Management", "Decision Makers", "Management");
+                case "0":
+                    return null;    
+                default:
+                    System.out.println("Invalid choice. Try again.");
+                    break;
+            }
+        }
     }
-
 
     // Repeats the question if the user enters nothing or just spaces.
     private String readRequiredText(String prompt) {

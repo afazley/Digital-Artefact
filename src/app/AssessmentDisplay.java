@@ -1,7 +1,6 @@
 package app;
 
 import java.util.List;
-
 import model.ImpactAssessment;
 import model.ProjectChange;
 import model.Risk;
@@ -35,6 +34,7 @@ public class AssessmentDisplay {
             System.out.println("Impact: " + risk.getImpact());
             System.out.println("Risk score: "
                     + risk.calculateRiskScore());
+            System.out.println("Risk rating: " + risk.getRiskPercentage() + "% of maximum");
             System.out.println("Risk level: " + risk.getRiskLevel());
             System.out.println("Mitigation: " + risk.getMitigation());
         }

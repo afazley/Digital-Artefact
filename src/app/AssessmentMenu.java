@@ -56,6 +56,19 @@ public class AssessmentMenu {
             System.out.println("Status: " + selected.getStatus());
         }
 
+        if (!controller.hasAssessments()){
+
+            System.out.println("\nNo assessments available.");
+            System.out.println("Create your first assessment to get started.");
+
+            System.out.println("1. Create new assessment");
+            System.out.println("0. Exit");
+            System.out.println("============================================================================");
+
+            return;
+
+        }
+
         if (controller.getCurrentRole() == UserRole.EMPLOYEE) {
             System.out.println("\n1. Create a new assessment (guided)");
             System.out.println("2. Continue an existing assessment");
@@ -78,6 +91,17 @@ public class AssessmentMenu {
             System.out.println("Goodbye!");
             running = false;
             return;
+        }
+
+        if (!controller.hasAssessments()){
+        if (choice.equals("1")){
+
+            wizard.createGuidedAssessment();
+        }else{
+            System.out.println("Please create an assessment before using other features.");
+        }
+
+        return;
         }
 
         if (controller.getCurrentRole() == UserRole.EMPLOYEE) {
