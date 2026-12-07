@@ -1,0 +1,37 @@
+==================================
+       IMPACT ASSESSMENT REPORT
+==================================
+
+PROJECT DETAILS
+Project name: Build of new servers
+Change description: Build of 4 linux servers
+Reason for change: Support client requirement
+Implementation date: 08/01/2027
+Assessment status: PENDING_APPROVAL
+
+RISKS
+
+Risk 1
+Description: Connectivity not working
+Probability: 4
+Impact: 3
+Score: 12
+Risk rating: 48% of maximum
+Level: High
+Mitigation: Ensure connectivity is in place
+
+STAKEHOLDERS
+
+Stakeholder 1
+Name: Project Manager
+Role: Project Management
+Department: Management
+
+Stakeholder 2
+Name: Employees/Staff
+Role: End Users
+Department: Operations
+
+==================================
+          END OF REPORT
+==================================

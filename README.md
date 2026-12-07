@@ -118,6 +118,14 @@ To run the tests in VS Code, open the **Testing** panel and choose **Run All Tes
 
 The full test cases, results, screenshots and defect record are in the separate Excel test plan.
 
+## Screenshots
+
+![Employee main menu](screenshots/employee-menu.png)
+
+![Guided assessment creation](screenshots/guided-assessment.png)
+
+![Example generated report](screenshots/generate-report.png)
+
 ## Limitations
 
 This is a console-based university project, not a live company system. Assessments do not reload after closing the program, and choosing Manager does not require a password. The risk scores are based on the ratings entered by the user, not an automatic prediction.

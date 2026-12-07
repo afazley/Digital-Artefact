@@ -2,7 +2,6 @@
 package app;
 
 import java.util.Scanner;
-
 import model.ImpactAssessment;
 import model.UserRole;
 
@@ -63,7 +62,7 @@ public class AssessmentMenu {
 
             System.out.println("1. Create new assessment");
             System.out.println("0. Exit");
-            System.out.println("============================================================================");
+            System.out.println("======================================");
 
             return;
 
