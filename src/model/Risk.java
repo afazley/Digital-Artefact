@@ -20,6 +20,7 @@ public class Risk {
         return probability * impact;
     }
 
+    // Turn the risk score into a percentage of the highest possible score, 25.
     public int getRiskPercentage() {
         return (int) Math.round(calculateRiskScore() * 100.0/25);
     }

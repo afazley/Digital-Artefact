@@ -18,7 +18,7 @@ public class ImpactAssessment {
         status = AssessmentStatus.DRAFT;
     }
 
-    // Only draft and in-progress assessments can be edited.
+    // Only let users change an assessment before it has been submitted.
     public boolean isEditable() {
         return status == AssessmentStatus.DRAFT
                 || status == AssessmentStatus.IN_PROGRESS;
@@ -37,7 +37,7 @@ public class ImpactAssessment {
         return projectChange;
     }
 
-    // Prevent external code from modifying the lists directly.
+    // This stops other classes changing the saved lists directly.
     public List<Risk> getRisks() {
         return Collections.unmodifiableList(risks);
     }
@@ -65,6 +65,7 @@ public class ImpactAssessment {
         stakeholders.add(stakeholder);
     }
 
+    // Check everything is there before sending it to a manager.
     public boolean isComplete() {
         if (projectChange == null || !projectChange.isComplete()
                 || risks.isEmpty() || stakeholders.isEmpty()) {
@@ -111,6 +112,7 @@ public class ImpactAssessment {
         return false;
     }
 
+    // The manager can only make a decision on a submitted assessment.
     public boolean reviewAssessment(AssessmentStatus decision) {
         if (status != AssessmentStatus.PENDING_APPROVAL) {
             return false;

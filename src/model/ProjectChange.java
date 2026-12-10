@@ -15,6 +15,7 @@ public class ProjectChange {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
 
+    // Check the date is real, not just written in the right format.
     public static boolean isValidImplementationDate(String date) {
         if (date == null || date.isBlank()) {
             return false;
