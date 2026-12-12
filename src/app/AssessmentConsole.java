@@ -1,10 +1,8 @@
-
 package app;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-
 import model.AssessmentStatus;
 import model.ImpactAssessment;
 import model.ProjectChange;
@@ -23,12 +21,11 @@ public class AssessmentConsole {
     private final List<ImpactAssessment> assessments = new ArrayList<>();
     private boolean manager = false;
 
+    // Displays the welcome information and keeps the menu running until Exit.
     public void run() {
         showWelcome();
         while (true) {
-
             printHeader();
-
             if (assessments.isEmpty()) {
                 System.out.println("WELCOME\n");
                 System.out.println(GREY
@@ -71,16 +68,27 @@ public class AssessmentConsole {
                         "Close the program.");
 
                 switch (number("Choose: ", 0, 5)) {
-                    case 1: createAssessment(); break;
-                    case 2: continueAssessment(); break;
-                    case 3: viewAssessments(); break;
-                    case 4: generateReport(); break;
-                    case 5: manager = true; break;
+                    case 1:
+                        createAssessment();
+                        break;
+                    case 2:
+                        continueAssessment();
+                        break;
+                    case 3:
+                        viewAssessments();
+                        break;
+                    case 4:
+                        generateReport();
+                        break;
+                    case 5:
+                        manager = true;
+                        break;
                     case 0:
                         scanner.close();
                         return;
+                    default:
+                        break;
                 }
-
             } else {
                 System.out.println("MANAGER MENU");
                 System.out.println(GREY
@@ -103,13 +111,23 @@ public class AssessmentConsole {
                         "Close the program.");
 
                 switch (number("Choose: ", 0, 4)) {
-                    case 1: reviewAssessment(); break;
-                    case 2: viewAssessments(); break;
-                    case 3: generateReport(); break;
-                    case 4: manager = false; break;
+                    case 1:
+                        reviewAssessment();
+                        break;
+                    case 2:
+                        viewAssessments();
+                        break;
+                    case 3:
+                        generateReport();
+                        break;
+                    case 4:
+                        manager = false;
+                        break;
                     case 0:
                         scanner.close();
                         return;
+                    default:
+                        break;
                 }
             }
         }
@@ -118,7 +136,7 @@ public class AssessmentConsole {
         System.out.println("Goodbye!");
     }
 
-        // Prints the main heading at the top of every menu.
+    // Prints the main heading so every menu has the same clear title.
     private void printHeader() {
         System.out.println();
         System.out.println(BLUE + "==========================================");
@@ -127,13 +145,15 @@ public class AssessmentConsole {
         System.out.println();
     }
 
-    // Prints a menu option with a short explanation underneath.
+    // Prints one numbered menu choice and its short explanation.
     private void menuOption(int number, String title, String description) {
         System.out.println(BLUE + "  " + number + ". " + title + RESET);
         System.out.println(GREY + "     " + description + RESET);
         System.out.println();
     }
 
+    // Guides the user through project details, risks and stakeholders.
+    // It creates the assessment and saves it in the in-memory assessment list.
     private void createAssessment() {
         System.out.println("\nSTEP 1: PROJECT DETAILS");
 
@@ -142,7 +162,7 @@ public class AssessmentConsole {
         System.out.println(GREY
                 + "Give your IT project a short name."
                 + "\nExample: New Server Installation." + RESET);
-        String name = text("Project name: ");
+        String projectName = text("Project name: ");
 
         System.out.println(GREY
                 + "\nExplain what will be added, upgraded or replaced."
@@ -159,67 +179,75 @@ public class AssessmentConsole {
                 + "\nWhen is the change planned to happen?"
                 + RESET);
 
-        String date;
+        String implementationDate;
 
+        // Keep asking until strict date validation accepts a real calendar date.
         do {
-            date = text("Date (dd/MM/yyyy): ");
+            implementationDate = text("Date (dd/MM/yyyy): ");
 
-            if (!ProjectChange.isValidImplementationDate(date)) {
+            if (!ProjectChange.isValidImplementationDate(implementationDate)) {
                 System.out.println("Please enter a real date.");
             }
-        } while (!ProjectChange.isValidImplementationDate(date));
+        } while (!ProjectChange.isValidImplementationDate(implementationDate));
 
-        ImpactAssessment a = new ImpactAssessment();
+        // Keeping the assessment separate as each step adds more of its details.
+        ImpactAssessment assessment = new ImpactAssessment();
 
-        a.setProjectChange(
-                new ProjectChange(name, description, reason, date)
+        assessment.setProjectChange(
+                new ProjectChange(
+                        projectName, description, reason, implementationDate)
         );
 
-        a.startProgress();
-        assessments.add(a);
+        assessment.startProgress();
+        assessments.add(assessment);
 
         System.out.println("Assessment started. You can finish it later.");
 
-        addRisks(a);
-        addStakeholders(a);
-        editAssessment(a);
+        addRisks(assessment);
+        addStakeholders(assessment);
+        editAssessment(assessment);
     }
 
+    // Opens a saved draft or changes-required assessment for further editing.
+    // Submitted and approved assessments are not opened because they are locked.
     private void continueAssessment() {
-        ImpactAssessment a = chooseAssessment(false);
+        ImpactAssessment assessment = chooseAssessment(false);
 
-        if (a == null) {
+        if (assessment == null) {
             return;
         }
 
-        if (a.getStatus() == AssessmentStatus.DRAFT
-                || a.getStatus() == AssessmentStatus.CHANGES_REQUIRED) {
-            a.startProgress();
+        if (assessment.getStatus() == AssessmentStatus.DRAFT
+                || assessment.getStatus() == AssessmentStatus.CHANGES_REQUIRED) {
+            assessment.startProgress();
         }
 
-        if (!a.isEditable()) {
-            System.out.println("This assessment is " + a.getStatus()
+        // Draft and in-progress assessments can be reopened, but submitted
+        // or approved assessments must stay unchanged.
+        if (!assessment.isEditable()) {
+            System.out.println("This assessment is " + assessment.getStatus()
                     + " and cannot be changed.");
-            showAssessment(a);
+            showAssessment(assessment);
             return;
         }
 
-        editAssessment(a);
+        editAssessment(assessment);
     }
 
-
-    private void editAssessment(ImpactAssessment a) {
+    // Displays the review screen and lets the user add details or submit.
+    // The loop remains open until the user saves and goes back or submits.
+    private void editAssessment(ImpactAssessment assessment) {
         while (true) {
             System.out.println(BLUE
                     + "\n=== STEP 4: REVIEW AND SUBMIT ===" + RESET);
 
             System.out.println("Project: "
-                    + a.getProjectChange().getProjectName());
-            System.out.println("Risks added: " + a.getRisks().size());
+                    + assessment.getProjectChange().getProjectName());
+            System.out.println("Risks added: " + assessment.getRisks().size());
             System.out.println("Stakeholders selected: "
-                    + a.getStakeholders().size());
+                    + assessment.getStakeholders().size());
 
-            if (a.isComplete()) {
+            if (assessment.isComplete()) {
                 System.out.println(GREY
                         + "\nYour assessment is ready."
                         + "\nThe next step is to send it to a manager."
@@ -237,15 +265,15 @@ public class AssessmentConsole {
 
             switch (number("\nChoose: ", 0, 3)) {
                 case 1:
-                    addRisks(a);
+                    addRisks(assessment);
                     break;
 
                 case 2:
-                    addStakeholders(a);
+                    addStakeholders(assessment);
                     break;
 
                 case 3:
-                    if (a.submitForApproval()) {
+                    if (assessment.submitForApproval()) {
                         System.out.println(BLUE
                                 + "\nAssessment submitted successfully!"
                                 + RESET);
@@ -277,7 +305,7 @@ public class AssessmentConsole {
         }
     }
 
-        // Explain the program to someone using it for the first time.
+    // Introduces impact assessments and explains the first screen to a new user.
     private void showWelcome() {
         System.out.println(BLUE
                 + "\n==========================================");
@@ -302,15 +330,19 @@ public class AssessmentConsole {
         System.out.println("You can also return to unfinished assessments.");
     }
 
-    private void addRisks(ImpactAssessment a) {
-
+    // Collects each risk with probability, impact and a possible mitigation.
+    // The loop ends when the user chooses to continue to stakeholders.
+    private void addRisks(ImpactAssessment assessment) {
         System.out.println("\nSTEP 2: RISKS (what could go wrong?)");
-                System.out.println(GREY
-        + "A risk is something that could go wrong during a change."
-        + "\nExample: The server might become unavailable."
-        + RESET);
+        System.out.println(GREY
+                + "A risk is something that could go wrong during a change."
+                + "\nExample: The server might become unavailable."
+                + RESET);
 
-        while (number("\nAdd a risk? (1 = Yes, 0 = Continue): ", 0, 1) == 1) {
+        // The loop allows several risks, so the user can stop when the list is
+        // complete instead of being forced to enter a fixed number.
+        while (number("\nAdd a risk? (1 = Yes, 0 = Continue): ",
+                0, 1) == 1) {
             String description = text("Describe the risk: ");
 
             System.out.println("Probability: 1 = unlikely, 5 = very likely.");
@@ -324,7 +356,7 @@ public class AssessmentConsole {
             Risk risk = new Risk(
                     description, probability, impact, mitigation);
 
-            a.addRisk(risk);
+            assessment.addRisk(risk);
 
             System.out.println(BLUE
                     + "\nRisk added successfully!" + RESET);
@@ -335,35 +367,37 @@ public class AssessmentConsole {
                     + RESET);
         }
         System.out.println(GREY
-        + "\nRisks finished. Next step: Select stakeholders."
-        + RESET);
+                + "\nRisks finished. Next step: Select stakeholders."
+                + RESET);
     }
 
-
-    private void addStakeholders(ImpactAssessment a) {
-
-        String[] names = {
-                "Project Manager",
-                "IT Department",
-                "Employees / Staff",
-                "Customers",
-                "Senior Management"
+    // Lets the user choose stakeholder types from the three parallel arrays.
+    // The list prevents the same stakeholder name from being added twice.
+    private void addStakeholders(ImpactAssessment assessment) {
+        // These parallel arrays keep each menu choice linked to the same
+        // stakeholder's name, role and department.
+        String[] stakeholderNames = {
+            "Project Manager",
+            "IT Department",
+            "Employees / Staff",
+            "Customers",
+            "Senior Management"
         };
 
-        String[] roles = {
-                "Project Management",
-                "Technical Support",
-                "End Users",
-                "External Users",
-                "Decision Makers"
+        String[] stakeholderRoles = {
+            "Project Management",
+            "Technical Support",
+            "End Users",
+            "External Users",
+            "Decision Makers"
         };
 
-        String[] departments = {
-                "Management",
-                "IT",
-                "Operations",
-                "Customer Services",
-                "Management"
+        String[] stakeholderDepartments = {
+            "Management",
+            "IT",
+            "Operations",
+            "Customer Services",
+            "Management"
         };
 
         System.out.println(BLUE + "\nSTEP 3: SELECT STAKEHOLDERS" + RESET);
@@ -372,14 +406,14 @@ public class AssessmentConsole {
                 + "\nYou can choose more than one.\n" + RESET);
 
         // Print the choices in two columns to save space.
-        for (int i = 0; i < names.length; i += 2) {
-            String left = (i + 1) + ". " + names[i];
+        for (int i = 0; i < stakeholderNames.length; i += 2) {
+            String left = (i + 1) + ". " + stakeholderNames[i];
 
             String right = "";
-            if (i + 1 < names.length) {
-                right = (i + 2) + ". " + names[i + 1];
+            if (i + 1 < stakeholderNames.length) {
+                right = (i + 2) + ". " + stakeholderNames[i + 1];
             }
-            // code here is to space the text, and align to the left
+            // The fixed column width aligns the two stakeholder choices neatly.
             System.out.printf(BLUE + "  %-28s %s" + RESET + "%n",
                     left, right);
         }
@@ -390,7 +424,7 @@ public class AssessmentConsole {
         while (true) {
 
             int choice = number("Select stakeholder (0 = Done): ",
-                    0, names.length);
+                    0, stakeholderNames.length);
 
             if (choice == 0) {
                 System.out.println(GREY
@@ -404,8 +438,8 @@ public class AssessmentConsole {
             int index = choice - 1;
             boolean alreadyAdded = false;
 
-            for (Stakeholder s : a.getStakeholders()) {
-                if (s.getName().equals(names[index])) {
+            for (Stakeholder stakeholder : assessment.getStakeholders()) {
+                if (stakeholder.getName().equals(stakeholderNames[index])) {
                     alreadyAdded = true;
                     break;
                 }
@@ -416,35 +450,37 @@ public class AssessmentConsole {
                         + "  Already added. Pick another option."
                         + RESET);
             } else {
-                a.addStakeholder(new Stakeholder(
-                        names[index],
-                        roles[index],
-                        departments[index]
+                assessment.addStakeholder(new Stakeholder(
+                        stakeholderNames[index],
+                        stakeholderRoles[index],
+                        stakeholderDepartments[index]
                 ));
 
-                System.out.println("  " + names[index] + " added.");
+                System.out.println("  " + stakeholderNames[index] + " added.");
             }
         }
     }
 
+    // Allows a manager to approve, reject or request changes to a pending assessment.
+    // It only works in manager mode and only for assessments waiting for approval.
     private void reviewAssessment() {
         if (!manager) {
             return;
         }
 
-        ImpactAssessment a = chooseAssessment(true);
+        ImpactAssessment assessment = chooseAssessment(true);
 
-        if (a == null) {
+        if (assessment == null) {
             return;
         }
 
-        showAssessment(a);
+        showAssessment(assessment);
 
         // The menu numbers match the positions in this array.
         AssessmentStatus[] decisions = {
-                AssessmentStatus.APPROVED,
-                AssessmentStatus.REJECTED,
-                AssessmentStatus.CHANGES_REQUIRED
+            AssessmentStatus.APPROVED,
+            AssessmentStatus.REJECTED,
+            AssessmentStatus.CHANGES_REQUIRED
         };
 
         System.out.println("1. Approve");
@@ -458,35 +494,39 @@ public class AssessmentConsole {
             return;
         }
 
-        if (a.reviewAssessment(decisions[choice - 1])) {
-            System.out.println("Decision saved: " + a.getStatus());
+        if (assessment.reviewAssessment(decisions[choice - 1])) {
+            System.out.println("Decision saved: " + assessment.getStatus());
         }
     }
 
+    // Lets the user choose an assessment and sends it to the report generator.
     private void generateReport() {
-        ImpactAssessment a = chooseAssessment(false);
+        ImpactAssessment assessment = chooseAssessment(false);
 
-        if (a != null) {
-            ReportGenerator.generateReport(a);
+        if (assessment != null) {
+            ReportGenerator.generateReport(assessment);
         }
     }
 
+    // Lets the user choose an assessment and prints its current summary.
     private void viewAssessments() {
-        ImpactAssessment a = chooseAssessment(false);
+        ImpactAssessment assessment = chooseAssessment(false);
 
-        if (a != null) {
-            showAssessment(a);
+        if (assessment != null) {
+            showAssessment(assessment);
         }
     }
 
+    // Builds a numbered list of available assessments and waits for one choice.
+    // When pendingOnly is true, only assessments waiting for manager approval are shown.
     private ImpactAssessment chooseAssessment(boolean pendingOnly) {
         List<ImpactAssessment> choices = new ArrayList<>();
 
         // Managers only need assessments waiting for approval.
-        for (ImpactAssessment a : assessments) {
+        for (ImpactAssessment assessment : assessments) {
             if (!pendingOnly
-                    || a.getStatus() == AssessmentStatus.PENDING_APPROVAL) {
-                choices.add(a);
+                    || assessment.getStatus() == AssessmentStatus.PENDING_APPROVAL) {
+                choices.add(assessment);
             }
         }
 
@@ -507,33 +547,35 @@ public class AssessmentConsole {
         return choice == 0 ? null : choices.get(choice - 1);
     }
 
-
-    private void showAssessment(ImpactAssessment a) {
-        ProjectChange p = a.getProjectChange();
+    // Prints the project details, risks and stakeholders for one assessment.
+    // Risks are sorted by score only in a copy, so the stored list is unchanged.
+    private void showAssessment(ImpactAssessment assessment) {
+        ProjectChange projectChange = assessment.getProjectChange();
 
         System.out.println(BLUE
                 + "\n=== ASSESSMENT SUMMARY ===" + RESET);
 
-        System.out.println("Project: " + p.getProjectName());
-        System.out.println("Status: " + a.getStatus());
-        System.out.println("Change: " + p.getDescription());
-        System.out.println("Reason: " + p.getReason());
-        System.out.println("Date: " + p.getImplementationDate());
+        System.out.println("Project: " + projectChange.getProjectName());
+        System.out.println("Status: " + assessment.getStatus());
+        System.out.println("Change: " + projectChange.getDescription());
+        System.out.println("Reason: " + projectChange.getReason());
+        System.out.println("Date: " + projectChange.getImplementationDate());
 
-        // Sort a copy so the original risk list stays the same.
-        List<Risk> sorted = new ArrayList<>(a.getRisks());
+        // Sort a copy so reporting the highest score first does not reorder
+        // the assessment's original risk list.
+        List<Risk> sortedRisks = new ArrayList<>(assessment.getRisks());
 
-        sorted.sort((x, y) -> Integer.compare(
-                y.calculateRiskScore(), x.calculateRiskScore()));
+        sortedRisks.sort((firstRisk, secondRisk) -> Integer.compare(
+                secondRisk.calculateRiskScore(), firstRisk.calculateRiskScore()));
 
         System.out.println(BLUE + "\nRISKS" + RESET);
 
-        if (sorted.isEmpty()) {
+        if (sortedRisks.isEmpty()) {
             System.out.println(GREY + "  No risks added." + RESET);
         }
 
-        for (int i = 0; i < sorted.size(); i++) {
-            Risk risk = sorted.get(i);
+        for (int i = 0; i < sortedRisks.size(); i++) {
+            Risk risk = sortedRisks.get(i);
 
             System.out.println("  " + (i + 1) + ". "
                     + risk.getDescription());
@@ -548,19 +590,19 @@ public class AssessmentConsole {
 
         System.out.println(BLUE + "\nSTAKEHOLDERS" + RESET);
 
-        if (a.getStakeholders().isEmpty()) {
+        if (assessment.getStakeholders().isEmpty()) {
             System.out.println(GREY
                     + "  No stakeholders selected." + RESET);
         }
 
-        for (Stakeholder s : a.getStakeholders()) {
-            System.out.println("  - " + s.getName());
+        for (Stakeholder stakeholder : assessment.getStakeholders()) {
+            System.out.println("  - " + stakeholder.getName());
         }
 
         System.out.println();
     }
 
-    // Keep asking until the user types something.
+    // Keeps asking until the user enters a non-empty line of text.
     private String text(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -575,7 +617,7 @@ public class AssessmentConsole {
         }
     }
 
-    // Wrong numbers or letters should not crash the program.
+    // Keeps asking until the user enters a whole number within the given range.
     private int number(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);

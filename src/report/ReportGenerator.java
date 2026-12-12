@@ -1,11 +1,10 @@
-
 package report;
 
-import java.util.ArrayList;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import model.ImpactAssessment;
 import model.ProjectChange;
@@ -14,8 +13,10 @@ import model.Stakeholder;
 
 public class ReportGenerator {
 
-    public static Path generateReport(ImpactAssessment a) {
-        if (a == null || a.getProjectChange() == null) {
+    // Creates a text report for the selected assessment and returns its file path.
+    // It uses the project name safely and keeps an existing report instead of overwriting it.
+    public static Path generateReport(ImpactAssessment assessment) {
+        if (assessment == null || assessment.getProjectChange() == null) {
             return null;
         }
 
@@ -24,55 +25,63 @@ public class ReportGenerator {
             Files.createDirectories(folder);
 
             // Replace spaces and unusual characters in filenames.
-            String name = a.getProjectChange().getProjectName()
+            String projectName = assessment.getProjectChange().getProjectName()
                     .replaceAll("[^A-Za-z0-9_-]", "_");
 
-            if (name.length() > 50) {
-                name = name.substring(0, 50);
+            if (projectName.length() > 50) {
+                projectName = projectName.substring(0, 50);
             }
 
-            String base = "ImpactAssessment_" + name;
-            Path file = folder.resolve(base + ".txt");
+            String filenameBase = "ImpactAssessment_" + projectName;
+            Path reportFile = folder.resolve(filenameBase + ".txt");
             int count = 2;
 
-            // Give repeated reports new names so nothing gets overwritten.
-            while (Files.exists(file)) {
-                file = folder.resolve(base + "_" + count++ + ".txt");
+            // Repeated reports need a new suffix so an older report is not
+            // overwritten when the same project is generated again.
+            while (Files.exists(reportFile)) {
+                reportFile = folder.resolve(
+                        filenameBase + "_" + count++ + ".txt");
             }
 
-            ProjectChange p = a.getProjectChange();
-            // Sort a copy of the risks, highest score first.
-            List<Risk> risks = new ArrayList<>(a.getRisks());
+            ProjectChange projectChange = assessment.getProjectChange();
 
-            risks.sort((x, y) -> Integer.compare(
-                    y.calculateRiskScore(), x.calculateRiskScore()));
+            // Sort a copy of the risks, highest score first.
+            List<Risk> sortedRisks = new ArrayList<>(assessment.getRisks());
+
+            sortedRisks.sort((firstRisk, secondRisk) -> Integer.compare(
+                    secondRisk.calculateRiskScore(),
+                    firstRisk.calculateRiskScore()));
+
             try (PrintWriter out = new PrintWriter(
-                    Files.newBufferedWriter(file))) {
+                    Files.newBufferedWriter(reportFile))) {
 
                 out.println("IMPACT ASSESSMENT REPORT");
-                out.println("Project: " + p.getProjectName());
-                out.println("Change: " + p.getDescription());
-                out.println("Reason: " + p.getReason());
-                out.println("Date: " + p.getImplementationDate());
-                out.println("Assessment status: " + a.getStatus());
+                out.println("Project: " + projectChange.getProjectName());
+                out.println("Change: " + projectChange.getDescription());
+                out.println("Reason: " + projectChange.getReason());
+                out.println("Date: " + projectChange.getImplementationDate());
+                out.println("Assessment status: " + assessment.getStatus());
 
                 out.println("\nRISKS");
 
-                for (Risk r : risks) {
-                    out.println("- " + r.getDescription());
-                    out.println("  Probability: " + r.getProbability() + "/5");
-                    out.println("  Impact: " + r.getImpact() + "/5");
-                    out.println("  Score: " + r.calculateRiskScore() + "/25");
-                    out.println("  Rating: " + r.getRiskPercentage() + "% of maximum");
-                    out.println("  Level: " + r.getRiskLevel());
-                    out.println("  Mitigation: " + r.getMitigation());
+                for (Risk risk : sortedRisks) {
+                    out.println("- " + risk.getDescription());
+                    out.println("  Probability: "
+                            + risk.getProbability() + "/5");
+                    out.println("  Impact: " + risk.getImpact() + "/5");
+                    out.println("  Score: "
+                            + risk.calculateRiskScore() + "/25");
+                    out.println("  Rating: "
+                            + risk.getRiskPercentage() + "% of maximum");
+                    out.println("  Level: " + risk.getRiskLevel());
+                    out.println("  Mitigation: " + risk.getMitigation());
                 }
 
                 out.println("\nSTAKEHOLDERS");
 
-                for (Stakeholder s : a.getStakeholders()) {
-                    out.println("- " + s.getName()
-                            + " (" + s.getDepartment() + ")");
+                for (Stakeholder stakeholder : assessment.getStakeholders()) {
+                    out.println("- " + stakeholder.getName()
+                            + " (" + stakeholder.getDepartment() + ")");
                 }
 
                 if (out.checkError()) {
@@ -80,8 +89,9 @@ public class ReportGenerator {
                 }
             }
 
-            System.out.println("Report saved to: " + file.toAbsolutePath());
-            return file;
+            System.out.println("Report saved to: "
+                    + reportFile.toAbsolutePath());
+            return reportFile;
 
         } catch (IOException e) {
             System.out.println("Could not save report: " + e.getMessage());
