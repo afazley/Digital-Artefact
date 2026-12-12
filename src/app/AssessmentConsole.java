@@ -21,11 +21,15 @@ public class AssessmentConsole {
     private final List<ImpactAssessment> assessments = new ArrayList<>();
     private boolean manager = false;
 
-    // Displays the welcome information and keeps the menu running until Exit.
+    // Displays the welcome screen and keeps the appropriate menu running until Exit.
+    // Menu choices and input stay in this class so that the complete user session
+    // is easy to follow, while the model classes remain responsible for assessment rules.
     public void run() {
         showWelcome();
         while (true) {
             printHeader();
+            // With no assessments, there is nothing to continue, view or report.
+            // Restricting the menu prevents the user choosing an action that has no data.
             if (assessments.isEmpty()) {
                 System.out.println("WELCOME\n");
                 System.out.println(GREY
@@ -136,7 +140,8 @@ public class AssessmentConsole {
         System.out.println("Goodbye!");
     }
 
-    // Prints the main heading so every menu has the same clear title.
+    // Prints the same main heading for every menu screen.
+    // A consistent heading makes it clear that the user has not left the application.
     private void printHeader() {
         System.out.println();
         System.out.println(BLUE + "==========================================");
@@ -145,15 +150,17 @@ public class AssessmentConsole {
         System.out.println();
     }
 
-    // Prints one numbered menu choice and its short explanation.
+    // Prints a numbered menu choice with a short description.
+    // This keeps all menu items in the same format and helps the user choose quickly.
     private void menuOption(int number, String title, String description) {
         System.out.println(BLUE + "  " + number + ". " + title + RESET);
         System.out.println(GREY + "     " + description + RESET);
         System.out.println();
     }
 
-    // Guides the user through project details, risks and stakeholders.
-    // It creates the assessment and saves it in the in-memory assessment list.
+    // Creates an assessment through four short steps: project details, risks,
+    // stakeholders and review. The guided order collects information in a sensible
+    // order and means the user can see what information is still missing.
     private void createAssessment() {
 
         System.out.println(BLUE + "\nSTEP 1: PROJECT DETAILS" + RESET);
@@ -189,7 +196,8 @@ public class AssessmentConsole {
             }
         } while (!ProjectChange.isValidImplementationDate(implementationDate));
 
-        // Keeping the assessment separate as each step adds more of its details.
+        // Keeping the assessment as a separate object lets each step add details
+        // to the same project, rather than passing many separate values around.
         ImpactAssessment assessment = new ImpactAssessment();
 
         assessment.setProjectChange(
@@ -207,8 +215,9 @@ public class AssessmentConsole {
         editAssessment(assessment);
     }
 
-    // Opens a saved draft or changes-required assessment for further editing.
-    // Submitted and approved assessments are not opened because they are locked.
+    // Finds an assessment that is not locked and opens it in the editing screen.
+    // Submitted and approved assessments are left unchanged because their workflow
+    // decision should not be altered while an employee is working.
     private void continueAssessment() {
         ImpactAssessment assessment = chooseAssessment(false);
 
@@ -221,8 +230,8 @@ public class AssessmentConsole {
             assessment.startProgress();
         }
 
-        // Draft and in-progress assessments can be reopened, but submitted
-        // or approved assessments must stay unchanged.
+        // Draft and in-progress assessments can be reopened. Submitted, approved
+        // and rejected assessments must keep their final workflow state.
         if (!assessment.isEditable()) {
             System.out.println("This assessment is " + assessment.getStatus()
                     + " and cannot be changed.");
@@ -233,8 +242,9 @@ public class AssessmentConsole {
         editAssessment(assessment);
     }
 
-    // Displays the review screen and lets the user add details or submit.
-    // The loop remains open until the user saves and goes back or submits.
+    // Displays the review screen and lets the user add details, submit or save.
+    // The loop keeps the unfinished assessment available for changes and gives
+    // the user a clear route back to the employee menu.
     private void editAssessment(ImpactAssessment assessment) {
         while (true) {
             System.out.println(BLUE
@@ -277,6 +287,8 @@ public class AssessmentConsole {
                                 + "\nAssessment submitted successfully!"
                                 + RESET);
 
+                        // The next action is manager review, so the message explains
+                        // that the assessment is now waiting and where to find it.
                         System.out.println(GREY
                                 + "Next step: A manager needs to review it."
                                 + "\nYou can switch to Manager mode to test this."
@@ -298,13 +310,16 @@ public class AssessmentConsole {
                     break;
 
                 case 0:
+                    // Saving means keeping the assessment in memory rather than
+                    // submitting it. This lets the user finish it on another visit.
                     System.out.println("Assessment saved for later.");
                     return;
             }
         }
     }
 
-    // Introduces impact assessments and explains the first screen to a new user.
+    // Explains impact assessments and gives a new user an overview before the menus.
+    // This context helps the user understand the purpose of the guided steps.
     private void showWelcome() {
         System.out.println(BLUE
                 + "\n==========================================");
@@ -329,8 +344,9 @@ public class AssessmentConsole {
         System.out.println("You can also return to unfinished assessments.");
     }
 
-    // Collects each risk with probability, impact and a possible mitigation.
-    // The loop ends when the user chooses to continue to stakeholders.
+    // Collects any number of risks, including their probability, impact and mitigation.
+    // A loop is used instead of a fixed total because project changes vary in size
+    // and users should be able to add as many risks as they need.
     private void addRisks(ImpactAssessment assessment) {
         System.out.println("\nSTEP 2: RISKS (what could go wrong?)");
         System.out.println(GREY
@@ -370,11 +386,12 @@ public class AssessmentConsole {
                 + RESET);
     }
 
-    // Lets the user choose stakeholder types from the three parallel arrays.
-    // The list prevents the same stakeholder name from being added twice.
+    // Lets the user choose from a fixed set of stakeholders using the supplied
+    // name, role and department arrays. Fixed choices keep this first-year console
+    // consistent and stop the user having to type the same details repeatedly.
     private void addStakeholders(ImpactAssessment assessment) {
-        // These parallel arrays keep each menu choice linked to the same
-        // stakeholder's name, role and department.
+        // Arrays at the same position describe one stakeholder. This keeps a menu
+        // choice connected to its name, role and department without extra objects.
         String[] stakeholderNames = {
             "Project Manager",
             "IT Department",
@@ -433,10 +450,13 @@ public class AssessmentConsole {
                 return;
             }
 
-            // Subtract 1 because array positions start at zero.
+            // Menu choices begin at 1, but Java array positions begin at 0.
+            // Subtracting 1 converts the user's choice into the matching array index.
             int index = choice - 1;
             boolean alreadyAdded = false;
 
+            // A stakeholder is identified by name here so selecting the same menu
+            // option again does not add an unnecessary duplicate entry.
             for (Stakeholder stakeholder : assessment.getStakeholders()) {
                 if (stakeholder.getName().equals(stakeholderNames[index])) {
                     alreadyAdded = true;
@@ -460,8 +480,9 @@ public class AssessmentConsole {
         }
     }
 
-    // Allows a manager to approve, reject or request changes to a pending assessment.
-    // It only works in manager mode and only for assessments waiting for approval.
+    // Allows an active manager to approve, reject or request changes to one assessment.
+    // The employee/manager flag and pending-assessment filter keep review actions
+    // separate from normal assessment editing.
     private void reviewAssessment() {
         if (!manager) {
             return;
@@ -475,7 +496,8 @@ public class AssessmentConsole {
 
         showAssessment(assessment);
 
-        // The menu numbers match the positions in this array.
+        // The menu numbers 1-3 match these array positions.
+        // Subtracting 1 below converts the selected number into the same array index.
         AssessmentStatus[] decisions = {
             AssessmentStatus.APPROVED,
             AssessmentStatus.REJECTED,
@@ -498,7 +520,8 @@ public class AssessmentConsole {
         }
     }
 
-    // Lets the user choose an assessment and sends it to the report generator.
+    // Lets the user select an assessment and sends it to the report generator.
+    // This is separate from report formatting so menu and report duties remain clear.
     private void generateReport() {
         ImpactAssessment assessment = chooseAssessment(false);
 
@@ -507,7 +530,8 @@ public class AssessmentConsole {
         }
     }
 
-    // Lets the user choose an assessment and prints its current summary.
+    // Lets the user select an assessment and prints a summary of its details.
+    // Selecting here keeps viewing logic separate from the menu structure.
     private void viewAssessments() {
         ImpactAssessment assessment = chooseAssessment(false);
 
@@ -516,12 +540,14 @@ public class AssessmentConsole {
         }
     }
 
-    // Builds a numbered list of available assessments and waits for one choice.
-    // When pendingOnly is true, only assessments waiting for manager approval are shown.
+    // Builds a numbered list of assessments and waits for one valid choice.
+    // The pendingOnly option is used by managers so they are not shown drafts or
+    // previously reviewed assessments, only work waiting for a decision.
     private ImpactAssessment chooseAssessment(boolean pendingOnly) {
         List<ImpactAssessment> choices = new ArrayList<>();
 
-        // Managers only need assessments waiting for approval.
+        // Managers only need assessments waiting for approval, while employees
+        // can choose from the complete list when continuing or viewing work.
         for (ImpactAssessment assessment : assessments) {
             if (!pendingOnly
                     || assessment.getStatus() == AssessmentStatus.PENDING_APPROVAL) {
@@ -547,7 +573,7 @@ public class AssessmentConsole {
     }
 
     // Prints the project details, risks and stakeholders for one assessment.
-    // Risks are sorted by score only in a copy, so the stored list is unchanged.
+    // A copy is sorted for display so the original stored order is not changed.
     private void showAssessment(ImpactAssessment assessment) {
         ProjectChange projectChange = assessment.getProjectChange();
 
@@ -560,8 +586,8 @@ public class AssessmentConsole {
         System.out.println("Reason: " + projectChange.getReason());
         System.out.println("Date: " + projectChange.getImplementationDate());
 
-        // Sort a copy so reporting the highest score first does not reorder
-        // the assessment's original risk list.
+        // Sorting a copy puts the highest score first for display without changing
+        // the assessment's original risk list or the order in which risks were entered.
         List<Risk> sortedRisks = new ArrayList<>(assessment.getRisks());
 
         sortedRisks.sort((firstRisk, secondRisk) -> Integer.compare(
@@ -602,6 +628,8 @@ public class AssessmentConsole {
     }
 
     // Keeps asking until the user enters a non-empty line of text.
+    // The prompt is reused for several fields because the same basic check
+    // should apply to each text answer.
     private String text(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -617,6 +645,8 @@ public class AssessmentConsole {
     }
 
     // Keeps asking until the user enters a whole number within the given range.
+    // Reusing this method gives every numbered menu one consistent validation rule,
+    // so invalid text and out-of-range choices are handled in the same way.
     private int number(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);

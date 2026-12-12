@@ -13,18 +13,22 @@ import model.Stakeholder;
 
 public class ReportGenerator {
 
-    // Creates a text report for the selected assessment and returns its file path.
-    // It uses the project name safely and keeps an existing report instead of overwriting it.
+    // Exports the selected assessment to a text file and returns that file's path.
+    // Text export gives the user a simple, readable record that can be opened without
+    // extra software or a special report format.
     public static Path generateReport(ImpactAssessment assessment) {
         if (assessment == null || assessment.getProjectChange() == null) {
             return null;
         }
 
         try {
+            // Keeping reports in one folder makes them easy to find and organise.
+            // createDirectories is used because the folder may not exist on first use.
             Path folder = Path.of("reports");
             Files.createDirectories(folder);
 
-            // Replace spaces and unusual characters in filenames.
+            // Cleaning the project name prevents spaces and symbols from becoming
+            // invalid or confusing parts of a filename on different systems.
             String projectName = assessment.getProjectChange().getProjectName()
                     .replaceAll("[^A-Za-z0-9_-]", "_");
 
@@ -36,8 +40,8 @@ public class ReportGenerator {
             Path reportFile = folder.resolve(filenameBase + ".txt");
             int count = 2;
 
-            // Repeated reports need a new suffix so an older report is not
-            // overwritten when the same project is generated again.
+            // Checking existing filenames preserves earlier reports. A numbered suffix
+            // is added instead of overwriting a report that belongs to the same project.
             while (Files.exists(reportFile)) {
                 reportFile = folder.resolve(
                         filenameBase + "_" + count++ + ".txt");
@@ -45,13 +49,16 @@ public class ReportGenerator {
 
             ProjectChange projectChange = assessment.getProjectChange();
 
-            // Sort a copy of the risks, highest score first.
+            // Sort a copy with the highest-risk score first for an easy-to-read report.
+            // Copying leaves the assessment's original list and risk order unchanged.
             List<Risk> sortedRisks = new ArrayList<>(assessment.getRisks());
 
             sortedRisks.sort((firstRisk, secondRisk) -> Integer.compare(
                     secondRisk.calculateRiskScore(),
                     firstRisk.calculateRiskScore()));
 
+            // try-with-resources closes the writer automatically after success or failure.
+            // This is safer than relying on the method to remember to close the file.
             try (PrintWriter out = new PrintWriter(
                     Files.newBufferedWriter(reportFile))) {
 
@@ -94,6 +101,8 @@ public class ReportGenerator {
             return reportFile;
 
         } catch (IOException e) {
+            // File and folder operations can fail, so the method returns null and
+            // gives the user a short message instead of stopping the whole program.
             System.out.println("Could not save report: " + e.getMessage());
             return null;
         }

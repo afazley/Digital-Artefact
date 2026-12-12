@@ -5,7 +5,9 @@ public abstract class AssessmentParticipant {
     private String name;
     private String role;
 
-    // Stores the basic name and role shared by participant types.
+    // Stores the name and role shared by every participant type.
+    // A parent class is used so stakeholder data does not need repeated fields,
+    // constructors or getters in every future participant child class.
     public AssessmentParticipant(String name, String role) {
         this.name = name;
         this.role = role;
@@ -24,7 +26,9 @@ public abstract class AssessmentParticipant {
     // Requires each participant type to provide its own display label.
     public abstract String getParticipantType();
 
-    // Prints details held by all participants before a subclass adds more details.
+    // Prints details held by all participants, including the child-specific type.
+    // The child calls this method first through super, then adds information
+    // that belongs only to that kind of participant.
     public void displayDetails() {
         System.out.println("Name: " + name);
         System.out.println("Role: " + role);

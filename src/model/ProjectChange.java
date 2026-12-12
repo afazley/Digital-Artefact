@@ -16,8 +16,9 @@ public class ProjectChange {
             = DateTimeFormatter.ofPattern("dd/MM/uuuu")
                     .withResolverStyle(ResolverStyle.STRICT);
 
-    // Checks whether the date is real and uses the strict dd/MM/uuuu format.
-    // It returns false for empty values or dates that cannot be parsed.
+    // Checks that an implementation date is present, real and in dd/MM/uuuu format.
+    // Strict validation is used because a valid-looking pattern is not enough:
+    // for example, 31/02/2026 matches the pattern but is not a real calendar date.
     public static boolean isValidImplementationDate(String date) {
         if (date == null || date.isBlank()) {
             return false;
@@ -31,7 +32,9 @@ public class ProjectChange {
         }
     }
 
-    // Stores the project name, change, reason and implementation date.
+    // Stores the project details needed by an impact assessment.
+    // Keeping these values together describes one project change rather than
+    // scattering the details across several variables.
     public ProjectChange(String projectName, String description,
             String reason, String implementationDate) {
         this.projectName = projectName;
@@ -60,7 +63,9 @@ public class ProjectChange {
         return implementationDate;
     }
 
-    // Checks that all project fields contain text and the date is valid.
+    // Checks for missing project information and validates the implementation date.
+    // All text fields are required because a useful assessment needs to explain
+    // what is changing, why it is changing and when it is planned.
     public boolean isComplete() {
         return projectName != null && !projectName.isBlank()
                 && description != null && !description.isBlank()
