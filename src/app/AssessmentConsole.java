@@ -25,8 +25,8 @@ public class AssessmentConsole {
 
     // Manager menus and review input have their own responsibility.
     // Both consoles share one Scanner so they do not interfere with input.
-    private final ManagerReviewConsole managerConsole =
-        new ManagerReviewConsole(this, scanner);
+    private final ManagerReviewConsole managerConsole
+            = new ManagerReviewConsole(this, scanner);
 
     private static final DateTimeFormatter REVIEW_DATE_FORMAT
             = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -95,7 +95,7 @@ public class AssessmentConsole {
                         generateReport();
                         break;
                     case 5:
-                        managerConsole.enterManagerMode();                        
+                        managerConsole.enterManagerMode();
                         break;
                     case 0:
                         scanner.close();
@@ -276,7 +276,8 @@ public class AssessmentConsole {
                                 0, 1);
 
                         if (switchRole == 1) {
-                            managerConsole.enterManagerMode();                        }
+                            managerConsole.enterManagerMode();
+                        }
 
                         return;
                     }
