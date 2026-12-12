@@ -155,7 +155,6 @@ public class AssessmentConsole {
     // Guides the user through project details, risks and stakeholders.
     // It creates the assessment and saves it in the in-memory assessment list.
     private void createAssessment() {
-        System.out.println("\nSTEP 1: PROJECT DETAILS");
 
         System.out.println(BLUE + "\nSTEP 1: PROJECT DETAILS" + RESET);
 
