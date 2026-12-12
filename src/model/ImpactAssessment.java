@@ -9,6 +9,7 @@ public class ImpactAssessment {
     private ProjectChange projectChange;
     private final List<Risk> risks;
     private final List<Stakeholder> stakeholders;
+    private final List<ReviewRecord> reviewHistory;
     private AssessmentStatus status;
 
     // Creates an empty assessment in the draft state ready for a new project change.
@@ -17,6 +18,7 @@ public class ImpactAssessment {
     public ImpactAssessment() {
         risks = new ArrayList<>();
         stakeholders = new ArrayList<>();
+        reviewHistory = new ArrayList<>();
         status = AssessmentStatus.DRAFT;
     }
 
@@ -57,6 +59,12 @@ public class ImpactAssessment {
     // approval rules, even though they can still read the selected stakeholders.
     public List<Stakeholder> getStakeholders() {
         return Collections.unmodifiableList(stakeholders);
+    }
+
+    // Returns a read-only view so other classes cannot delete or rearrange
+    // previous manager decisions. New records can only be added by this class.
+    public List<ReviewRecord> getReviewHistory() {
+        return Collections.unmodifiableList(reviewHistory);
     }
 
     // Adds a risk while the assessment is editable.
@@ -143,22 +151,53 @@ public class ImpactAssessment {
         return false;
     }
 
-    // Applies an allowed manager decision only while the assessment is pending approval.
-    // This prevents drafts and previous decisions from being reviewed again and keeps
-    // only approve, reject and request-changes decisions as valid outcomes.
-    public boolean reviewAssessment(AssessmentStatus decision) {
-        if (status != AssessmentStatus.PENDING_APPROVAL) {
+    // Records a named manager's decision only when an assessment is awaiting review.
+    // Rejections and change requests require a reason so employees know what
+    // needs to be addressed.
+    public boolean reviewAssessment(AssessmentStatus decision,
+            Manager reviewer, String reason) {
+
+        if (status != AssessmentStatus.PENDING_APPROVAL
+                || reviewer == null
+                || reviewer.getName() == null
+                || reviewer.getName().isBlank()) {
             return false;
         }
 
-        if (decision == AssessmentStatus.APPROVED
-                || decision == AssessmentStatus.REJECTED
-                || decision == AssessmentStatus.CHANGES_REQUIRED) {
-
-            status = decision;
-            return true;
+        // Only these three statuses are valid manager decisions.
+        if (decision != AssessmentStatus.APPROVED
+                && decision != AssessmentStatus.REJECTED
+                && decision != AssessmentStatus.CHANGES_REQUIRED) {
+            return false;
         }
 
-        return false;
+        String explanation = reason == null ? "" : reason.trim();
+
+        // Approval may have an optional note, but rejection and requested
+        // changes need an explanation.
+        if (decision != AssessmentStatus.APPROVED
+                && explanation.isEmpty()) {
+            return false;
+        }
+
+        // Keep earlier decisions instead of replacing them.
+        // This makes it possible to follow an assessment through several reviews.
+        reviewHistory.add(
+                new ReviewRecord(reviewer, decision, explanation));
+
+        status = decision;
+        return true;
+    }
+
+    // Keeps the original method working for the existing automated tests.
+    // Older calls have no manager identity, so this is marked clearly rather
+    // than inventing a reviewer's name.
+    public boolean reviewAssessment(AssessmentStatus decision) {
+
+        return reviewAssessment(
+                decision,
+                new Manager("Not recorded", "Manager"),
+                "Not recorded (original review method)"
+        );
     }
 }

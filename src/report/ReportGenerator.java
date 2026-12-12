@@ -4,14 +4,19 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import model.ImpactAssessment;
 import model.ProjectChange;
+import model.ReviewRecord;
 import model.Risk;
 import model.Stakeholder;
 
 public class ReportGenerator {
+
+    private static final DateTimeFormatter REVIEW_DATE_FORMAT
+        = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // Exports the selected assessment to a text file and returns that file's path.
     // Text export gives the user a simple, readable record that can be opened without
@@ -89,6 +94,33 @@ public class ReportGenerator {
                 for (Stakeholder stakeholder : assessment.getStakeholders()) {
                     out.println("- " + stakeholder.getName()
                             + " (" + stakeholder.getDepartment() + ")");
+                }
+                
+                // Save every manager decision in the report, not just the latest status.
+                // This helps explain why changes were requested before final approval.
+                out.println("\nMANAGER REVIEW HISTORY");
+
+                if (assessment.getReviewHistory().isEmpty()) {
+                    out.println("No decisions recorded yet.");
+                }
+
+                for (ReviewRecord review : assessment.getReviewHistory()) {
+
+                    out.println("Reviewer: "
+                            + review.getReviewer().getName()
+                            + " (" + review.getReviewer().getRole() + ")");
+
+                    out.println("Decision: " + review.getDecision());
+
+                    out.println("Reviewed on: "
+                            + review.getReviewedAt().format(REVIEW_DATE_FORMAT));
+
+                    out.println("Reason: "
+                            + (review.getReason().isEmpty()
+                                    ? "Not supplied"
+                                    : review.getReason()));
+
+                    out.println();
                 }
 
                 if (out.checkError()) {

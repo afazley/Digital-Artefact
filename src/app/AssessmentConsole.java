@@ -1,11 +1,15 @@
 package app;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import model.AssessmentParticipant;
 import model.AssessmentStatus;
 import model.ImpactAssessment;
+import model.Manager;
 import model.ProjectChange;
+import model.ReviewRecord;
 import model.Risk;
 import model.Stakeholder;
 import report.ReportGenerator;
@@ -19,7 +23,12 @@ public class AssessmentConsole {
 
     private final Scanner scanner = new Scanner(System.in);
     private final List<ImpactAssessment> assessments = new ArrayList<>();
-    private boolean manager = false;
+    // A null manager means employee mode.
+    // Storing a Manager object also tells us who is making each review decision.
+    private Manager activeManager;
+
+    private static final DateTimeFormatter REVIEW_DATE_FORMAT
+            = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // Displays the welcome screen and keeps the appropriate menu running until Exit.
     // Menu choices and input stay in this class so that the complete user session
@@ -47,7 +56,7 @@ public class AssessmentConsole {
 
                 createAssessment();
 
-            } else if (!manager) {
+            } else if (activeManager == null) {
                 System.out.println("EMPLOYEE MENU");
                 System.out.println(GREY
                         + "Choose what you would like to do.\n"
@@ -85,7 +94,7 @@ public class AssessmentConsole {
                         generateReport();
                         break;
                     case 5:
-                        manager = true;
+                        enterManagerMode();
                         break;
                     case 0:
                         scanner.close();
@@ -125,7 +134,7 @@ public class AssessmentConsole {
                         generateReport();
                         break;
                     case 4:
-                        manager = false;
+                        activeManager = null;
                         break;
                     case 0:
                         scanner.close();
@@ -299,7 +308,7 @@ public class AssessmentConsole {
                                 0, 1);
 
                         if (switchRole == 1) {
-                            manager = true;
+                            enterManagerMode();
                         }
 
                         return;
@@ -480,11 +489,28 @@ public class AssessmentConsole {
         }
     }
 
+    // Manager mode demonstrates the approval workflow without authentication.
+    // Asking for a name allows each decision to show who entered it.
+    private void enterManagerMode() {
+
+        System.out.println(GREY
+                + "\nDemo manager mode: names are not verified."
+                + RESET);
+
+        activeManager = new Manager(
+                text("Manager name: "),
+                "Manager"
+        );
+
+        System.out.println(
+                "Reviewing as: " + activeManager.getName());
+    }
+
     // Allows an active manager to approve, reject or request changes to one assessment.
     // The employee/manager flag and pending-assessment filter keep review actions
     // separate from normal assessment editing.
     private void reviewAssessment() {
-        if (!manager) {
+        if (activeManager == null) {
             return;
         }
 
@@ -515,9 +541,35 @@ public class AssessmentConsole {
             return;
         }
 
-        if (assessment.reviewAssessment(decisions[choice - 1])) {
-            System.out.println("Decision saved: " + assessment.getStatus());
-        }
+    String reason;
+
+    if (decisions[choice - 1] == AssessmentStatus.APPROVED) {
+
+        // Approval can include a note, but it does not require one.
+        System.out.print("Reason (optional, Enter to skip): ");
+        reason = scanner.nextLine().trim();
+
+    } else {
+
+        // Rejections and change requests need an explanation.
+        // Otherwise the employee would not know what to address.
+        reason = text("Reason for this decision: ");
+    }
+
+    if (activeManager.review(
+            assessment,
+            decisions[choice - 1],
+            reason)) {
+
+        System.out.println(
+                "Decision saved: " + assessment.getStatus());
+
+        System.out.println(
+                "Reviewed by: " + activeManager.getName());
+
+    } else {
+        System.out.println("Could not save the manager decision.");
+    }
     }
 
     // Lets the user select an assessment and sends it to the report generator.
@@ -621,10 +673,47 @@ public class AssessmentConsole {
         }
 
         for (Stakeholder stakeholder : assessment.getStakeholders()) {
-            System.out.println("  - " + stakeholder.getName());
+            System.out.println("  - " + participantLabel(stakeholder)
+                    + " - " + stakeholder.getDepartment());
+        }
+
+        // Previous reviews stay visible after resubmission.
+        // Employees can see what was requested and how the decision changed.
+        System.out.println(BLUE + "\nMANAGER REVIEW HISTORY" + RESET);
+
+        if (assessment.getReviewHistory().isEmpty()) {
+            System.out.println(GREY
+                    + "  No decisions recorded yet." + RESET);
+        }
+
+        for (ReviewRecord review : assessment.getReviewHistory()) {
+
+            System.out.println(
+                    "  Reviewer: " + participantLabel(review.getReviewer()));
+
+            System.out.println(
+                    "  Decision: " + review.getDecision());
+
+            System.out.println(
+                    "  Date: "
+                    + review.getReviewedAt().format(REVIEW_DATE_FORMAT));
+
+            if (!review.getReason().isEmpty()) {
+                System.out.println("  Reason: " + review.getReason());
+            }
+
+            System.out.println();
         }
 
         System.out.println();
+    }
+
+    // Managers and stakeholders use the same parent reference here.
+    // Java chooses the correct child class's participant type at runtime.
+    // This is polymorphism being used by the actual application.
+    private String participantLabel(AssessmentParticipant participant) {
+        return participant.getName()
+                + " (" + participant.getParticipantType() + ")";
     }
 
     // Keeps asking until the user enters a non-empty line of text.
