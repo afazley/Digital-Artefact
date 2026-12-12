@@ -1,0 +1,18 @@
+IMPACT ASSESSMENT REPORT
+Project: New server installation
+Change: Build of 4 new linux servers
+Reason: To cater for clients needs
+Date: 09/11/2007
+Assessment status: PENDING_APPROVAL
+
+RISKS
+- Connectivity loss
+  Probability: 4/5
+  Impact: 5/5
+  Score: 20/25
+  Rating: 80% of maximum
+  Level: High
+  Mitigation: Ensure firewalls in place
+
+STAKEHOLDERS
+- IT Department (IT)
