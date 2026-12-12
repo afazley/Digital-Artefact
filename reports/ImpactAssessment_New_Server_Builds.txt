@@ -1,0 +1,39 @@
+IMPACT ASSESSMENT REPORT
+Project: New Server Builds
+Change: Creation of 4 linux servers
+Reason: To meet client's needs
+Date: 09/11/2027
+Assessment status: APPROVED
+
+RISKS
+- Integration issues
+  Probability: 4/5
+  Impact: 5/5
+  Score: 20/25
+  Rating: 80% of maximum
+  Level: High
+  Mitigation: Ensure linux servers set up correctly
+- Connectivity Loss
+  Probability: 2/5
+  Impact: 4/5
+  Score: 8/25
+  Rating: 32% of maximum
+  Level: Medium
+  Mitigation: Ensure firewalls are in place
+
+STAKEHOLDERS
+- Employees / Staff (Operations)
+- Senior Management (Management)
+- Customers (Customer Services)
+
+MANAGER REVIEW HISTORY
+Reviewer: Amir (Manager)
+Decision: CHANGES_REQUIRED
+Reviewed on: 12/12/2026 23:45
+Reason: Add risks associated with integration
+
+Reviewer: Simon (Manager)
+Decision: APPROVED
+Reviewed on: 12/12/2026 23:46
+Reason: Added appropriate risks.
+
