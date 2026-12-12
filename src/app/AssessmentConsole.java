@@ -7,7 +7,6 @@ import java.util.Scanner;
 import model.AssessmentParticipant;
 import model.AssessmentStatus;
 import model.ImpactAssessment;
-import model.Manager;
 import model.ProjectChange;
 import model.ReviewRecord;
 import model.Risk;
@@ -23,9 +22,11 @@ public class AssessmentConsole {
 
     private final Scanner scanner = new Scanner(System.in);
     private final List<ImpactAssessment> assessments = new ArrayList<>();
-    // A null manager means employee mode.
-    // Storing a Manager object also tells us who is making each review decision.
-    private Manager activeManager;
+
+    // Manager menus and review input have their own responsibility.
+    // Both consoles share one Scanner so they do not interfere with input.
+    private final ManagerReviewConsole managerConsole =
+        new ManagerReviewConsole(this, scanner);
 
     private static final DateTimeFormatter REVIEW_DATE_FORMAT
             = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -56,7 +57,7 @@ public class AssessmentConsole {
 
                 createAssessment();
 
-            } else if (activeManager == null) {
+            } else if (!managerConsole.isActive()) {
                 System.out.println("EMPLOYEE MENU");
                 System.out.println(GREY
                         + "Choose what you would like to do.\n"
@@ -94,7 +95,7 @@ public class AssessmentConsole {
                         generateReport();
                         break;
                     case 5:
-                        enterManagerMode();
+                        managerConsole.enterManagerMode();                        
                         break;
                     case 0:
                         scanner.close();
@@ -103,44 +104,11 @@ public class AssessmentConsole {
                         break;
                 }
             } else {
-                System.out.println("MANAGER MENU");
-                System.out.println(GREY
-                        + "Review and manage submitted assessments.\n"
-                        + RESET);
-
-                menuOption(1, "Review pending assessments",
-                        "Approve, reject or request changes.");
-
-                menuOption(2, "View assessments",
-                        "See all assessments and their current status.");
-
-                menuOption(3, "Generate report",
-                        "Save an assessment as a text report.");
-
-                menuOption(4, "Switch to employee",
-                        "Return to creating and editing assessments.");
-
-                menuOption(0, "Exit",
-                        "Close the program.");
-
-                switch (number("Choose: ", 0, 4)) {
-                    case 1:
-                        reviewAssessment();
-                        break;
-                    case 2:
-                        viewAssessments();
-                        break;
-                    case 3:
-                        generateReport();
-                        break;
-                    case 4:
-                        activeManager = null;
-                        break;
-                    case 0:
-                        scanner.close();
-                        return;
-                    default:
-                        break;
+                // ManagerReviewConsole controls its own menu and decisions.
+                // A false result means the user selected Exit.
+                if (!managerConsole.showMenu()) {
+                    scanner.close();
+                    return;
                 }
             }
         }
@@ -161,7 +129,7 @@ public class AssessmentConsole {
 
     // Prints a numbered menu choice with a short description.
     // This keeps all menu items in the same format and helps the user choose quickly.
-    private void menuOption(int number, String title, String description) {
+    void menuOption(int number, String title, String description) {
         System.out.println(BLUE + "  " + number + ". " + title + RESET);
         System.out.println(GREY + "     " + description + RESET);
         System.out.println();
@@ -308,8 +276,7 @@ public class AssessmentConsole {
                                 0, 1);
 
                         if (switchRole == 1) {
-                            enterManagerMode();
-                        }
+                            managerConsole.enterManagerMode();                        }
 
                         return;
                     }
@@ -489,92 +456,9 @@ public class AssessmentConsole {
         }
     }
 
-    // Manager mode demonstrates the approval workflow without authentication.
-    // Asking for a name allows each decision to show who entered it.
-    private void enterManagerMode() {
-
-        System.out.println(GREY
-                + "\nDemo manager mode: names are not verified."
-                + RESET);
-
-        activeManager = new Manager(
-                text("Manager name: "),
-                "Manager"
-        );
-
-        System.out.println(
-                "Reviewing as: " + activeManager.getName());
-    }
-
-    // Allows an active manager to approve, reject or request changes to one assessment.
-    // The employee/manager flag and pending-assessment filter keep review actions
-    // separate from normal assessment editing.
-    private void reviewAssessment() {
-        if (activeManager == null) {
-            return;
-        }
-
-        ImpactAssessment assessment = chooseAssessment(true);
-
-        if (assessment == null) {
-            return;
-        }
-
-        showAssessment(assessment);
-
-        // The menu numbers 1-3 match these array positions.
-        // Subtracting 1 below converts the selected number into the same array index.
-        AssessmentStatus[] decisions = {
-            AssessmentStatus.APPROVED,
-            AssessmentStatus.REJECTED,
-            AssessmentStatus.CHANGES_REQUIRED
-        };
-
-        System.out.println("1. Approve");
-        System.out.println("2. Reject");
-        System.out.println("3. Request changes");
-        System.out.println("0. Cancel");
-
-        int choice = number("Decision: ", 0, decisions.length);
-
-        if (choice == 0) {
-            return;
-        }
-
-    String reason;
-
-    if (decisions[choice - 1] == AssessmentStatus.APPROVED) {
-
-        // Approval can include a note, but it does not require one.
-        System.out.print("Reason (optional, Enter to skip): ");
-        reason = scanner.nextLine().trim();
-
-    } else {
-
-        // Rejections and change requests need an explanation.
-        // Otherwise the employee would not know what to address.
-        reason = text("Reason for this decision: ");
-    }
-
-    if (activeManager.review(
-            assessment,
-            decisions[choice - 1],
-            reason)) {
-
-        System.out.println(
-                "Decision saved: " + assessment.getStatus());
-
-        System.out.println(
-                "Reviewed by: " + activeManager.getName());
-
-    } else {
-        System.out.println("Could not save the manager decision.");
-    }
-    }
-
     // Lets the user select an assessment and sends it to the report generator.
     // This is separate from report formatting so menu and report duties remain clear.
-    private void generateReport() {
+    void generateReport() {
         ImpactAssessment assessment = chooseAssessment(false);
 
         if (assessment != null) {
@@ -584,7 +468,7 @@ public class AssessmentConsole {
 
     // Lets the user select an assessment and prints a summary of its details.
     // Selecting here keeps viewing logic separate from the menu structure.
-    private void viewAssessments() {
+    void viewAssessments() {
         ImpactAssessment assessment = chooseAssessment(false);
 
         if (assessment != null) {
@@ -595,7 +479,7 @@ public class AssessmentConsole {
     // Builds a numbered list of assessments and waits for one valid choice.
     // The pendingOnly option is used by managers so they are not shown drafts or
     // previously reviewed assessments, only work waiting for a decision.
-    private ImpactAssessment chooseAssessment(boolean pendingOnly) {
+    ImpactAssessment chooseAssessment(boolean pendingOnly) {
         List<ImpactAssessment> choices = new ArrayList<>();
 
         // Managers only need assessments waiting for approval, while employees
@@ -626,7 +510,7 @@ public class AssessmentConsole {
 
     // Prints the project details, risks and stakeholders for one assessment.
     // A copy is sorted for display so the original stored order is not changed.
-    private void showAssessment(ImpactAssessment assessment) {
+    void showAssessment(ImpactAssessment assessment) {
         ProjectChange projectChange = assessment.getProjectChange();
 
         System.out.println(BLUE
@@ -719,7 +603,7 @@ public class AssessmentConsole {
     // Keeps asking until the user enters a non-empty line of text.
     // The prompt is reused for several fields because the same basic check
     // should apply to each text answer.
-    private String text(String prompt) {
+    String text(String prompt) {
         while (true) {
             System.out.print(prompt);
 
@@ -736,7 +620,7 @@ public class AssessmentConsole {
     // Keeps asking until the user enters a whole number within the given range.
     // Reusing this method gives every numbered menu one consistent validation rule,
     // so invalid text and out-of-range choices are handled in the same way.
-    private int number(String prompt, int min, int max) {
+    int number(String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
 
