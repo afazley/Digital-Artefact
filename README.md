@@ -1,11 +1,11 @@
 
 # Impact Assessment Management System
 
-A Java console program for assessing IT changes, such as server installations and software upgrades. It helps users identify risks, select affected teams and get manager approval.
+A Java console program for assessing IT changes. Users identify risks, select affected teams and request manager approval.
 
 ## Running the Program
 
-Open `src/app/ImpactAssessmentApp.java` in VS Code or Eclipse and run the `main()` method. Requires Java JDK 21.
+Open `src/app/ImpactAssessmentApp.java` in VS Code and run `main()` using JDK 21.
 
 ## How to Use
 
