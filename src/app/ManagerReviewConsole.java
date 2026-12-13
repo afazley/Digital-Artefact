@@ -17,6 +17,8 @@ public class ManagerReviewConsole {
     private final Scanner scanner;
     private Manager activeManager;
 
+    // Reuses the main console's input and display methods.
+    // Sharing the same Scanner avoids conflicting input handling.
     public ManagerReviewConsole(AssessmentConsole console, Scanner scanner) {
         this.console = console;
         this.scanner = scanner;

@@ -5,9 +5,9 @@ public abstract class AssessmentParticipant {
     private String name;
     private String role;
 
-    // Stores the name and role shared by every participant type.
-    // A parent class is used so stakeholder data does not need repeated fields,
-    // constructors or getters in every future participant child class.
+    // Names and roles are shared by managers and stakeholders.
+    // Keeping these fields in the parent class avoids storing the same
+    // information separately in each child class.
     public AssessmentParticipant(String name, String role) {
         this.name = name;
         this.role = role;
