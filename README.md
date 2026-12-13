@@ -24,3 +24,7 @@ Reports are saved in `reports/`. Assessments are stored temporarily.
 ![Guided Assessment](screenshots/guided-assessment.png)
 
 ![Generated Report](screenshots/generate-report.png)
+
+![Git History](screenshots/git-history.png)
+
+![JUnit Results](screenshots/tests-33-passed.png)
