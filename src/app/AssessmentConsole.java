@@ -325,7 +325,7 @@ public class AssessmentConsole {
     // A loop is used instead of a fixed total because project changes vary in size
     // and users should be able to add as many risks as they need.
     private void addRisks(ImpactAssessment assessment) {
-        System.out.println("\nSTEP 2: RISKS (what could go wrong?)");
+        System.out.println(BLUE + "\nSTEP 2: RISKS (what could go wrong?)" + RESET);
         System.out.println(GREY
                 + "A risk is something that could go wrong during a change."
                 + "\nExample: The server might become unavailable."
