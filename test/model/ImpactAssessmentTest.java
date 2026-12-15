@@ -32,6 +32,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void newAssessmentStartsAsDraft() {
+                // Checks that a newly created assessment has not started the approval workflow.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assertEquals(AssessmentStatus.DRAFT, assessment.getStatus());
@@ -39,6 +40,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void newAssessmentIsIncomplete() {
+                // Checks that an empty assessment cannot be submitted.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assertFalse(assessment.isComplete());
@@ -46,6 +48,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void assessmentWithAllDetailsIsComplete() {
+                // Checks that a change, risk and stakeholder make an assessment complete.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assertTrue(assessment.isComplete());
@@ -53,6 +56,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void assessmentWithoutRisksIsIncomplete() {
+                // Checks that a missing risk prevents an otherwise complete assessment from being submitted.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assessment.setProjectChange(new ProjectChange(
@@ -69,6 +73,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void assessmentWithoutStakeholdersIsIncomplete() {
+                // Checks that a missing stakeholder prevents an otherwise complete assessment from being submitted.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assessment.setProjectChange(new ProjectChange(
@@ -85,6 +90,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void startingAssessmentChangesStatus() {
+                // Checks that beginning work changes a draft into an assessment in progress.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assertTrue(assessment.startProgress());
@@ -95,6 +101,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void incompleteAssessmentCannotBeSubmitted() {
+                // Checks that missing details prevent submission and leave the assessment in progress.
                 ImpactAssessment assessment = new ImpactAssessment();
 
                 assessment.startProgress();
@@ -107,6 +114,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void completeAssessmentCanBeSubmitted() {
+                // Checks that a complete assessment can enter the approval stage.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();
@@ -119,6 +127,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void managerDecisionCanApprovePendingAssessment() {
+                // Checks that a submitted assessment can be approved by a manager.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();
@@ -134,6 +143,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void draftAssessmentCannotBeApproved() {
+                // Checks that approval is restricted to assessments submitted for review.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assertFalse(
@@ -146,6 +156,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void approvedAssessmentCannotBeApprovedAgain() {
+                // Checks that an already approved assessment cannot be approved a second time.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();
@@ -158,6 +169,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void changesRequiredAssessmentCanResume() {
+                // Checks that an assessment requiring changes can return to in-progress work.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();
@@ -176,6 +188,7 @@ public class ImpactAssessmentTest {
         @Test
         void approvedAssessmentCannotAddRisks() {
 
+                // Checks that approval prevents new risks from changing the assessment.
                 // Arrange: create a complete assessment.
                 ImpactAssessment assessment = createCompleteAssessment();
 
@@ -198,6 +211,7 @@ public class ImpactAssessmentTest {
         @Test
         void approvedAssessmentCannotAddStakeholders() {
 
+                // Checks that approval prevents new stakeholders from changing the assessment.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();
@@ -216,6 +230,7 @@ public class ImpactAssessmentTest {
 
         @Test
         void approvedAssessmentCannotBeModifiedThroughRiskList() {
+                // Checks that the returned risk list cannot bypass approval restrictions.
                 ImpactAssessment assessment = createCompleteAssessment();
 
                 assessment.startProgress();

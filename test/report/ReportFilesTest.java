@@ -46,6 +46,7 @@ public class ReportFilesTest {
     @Test
     void generatedReportIncludesApprovalStatus() throws Exception {
 
+        // Checks that an approved assessment is clearly identified in the generated report.
         Path reportFile = ReportGenerator.generateReport(
                 createApprovedAssessment());
 
@@ -67,6 +68,7 @@ public class ReportFilesTest {
     @Test
     void generatingTwiceDoesNotOverwriteFirstReport() throws Exception {
 
+        // Checks that each report generation creates a separate file with the same report content.
         ImpactAssessment assessment = createApprovedAssessment();
 
         Path first = ReportGenerator.generateReport(assessment);

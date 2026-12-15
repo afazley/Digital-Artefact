@@ -29,6 +29,7 @@ public class ManagerReviewTest {
 
     @Test
     void approvalRecordsManagerAndDate() {
+        // Checks that an approval records the manager, decision, reason and review date.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -49,6 +50,7 @@ public class ManagerReviewTest {
 
     @Test
     void reasonRequiredWhenRequestingChanges() {
+        // Checks that blank reasons are rejected when changes are requested.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -64,6 +66,7 @@ public class ManagerReviewTest {
 
     @Test
     void reasonRequiredWhenRejecting() {
+        // Checks that a missing reason prevents a rejection from being recorded.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -77,6 +80,7 @@ public class ManagerReviewTest {
 
     @Test
     void approvalCanHaveNoReason() {
+        // Checks that approval remains valid when no reason is provided.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -90,6 +94,7 @@ public class ManagerReviewTest {
 
     @Test
     void reviewHistoryRetainsEarlierDecisionAfterResubmission() {
+        // Checks that resubmission preserves both the earlier and latest review decisions.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -131,6 +136,7 @@ public class ManagerReviewTest {
 
     @Test
     void historyCannotBeClearedFromOutsideAssessment() {
+        // Checks that callers cannot remove saved review history from the assessment.
         ImpactAssessment assessment = submittedAssessment();
         Manager manager = new Manager("Alex", "IT Manager");
 
@@ -144,6 +150,7 @@ public class ManagerReviewTest {
 
     @Test
     void managerCannotReviewDraftOrReviewTwice() {
+        // Checks that a manager can only review a submitted assessment once.
         Manager manager = new Manager("Alex", "IT Manager");
 
         ImpactAssessment draft = new ImpactAssessment();
@@ -164,6 +171,7 @@ public class ManagerReviewTest {
 
     @Test
     void participantTypeUsesChildClass() {
+        // Checks that each participant reports its specific type rather than a generic one.
         AssessmentParticipant manager =
                 new Manager("Alex", "IT Manager");
 

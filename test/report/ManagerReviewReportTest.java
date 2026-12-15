@@ -16,6 +16,7 @@ public class ManagerReviewReportTest {
     @Test
     void reportIncludesNamedManagerAndReviewReason() throws Exception {
 
+        // Checks that a report records both review decisions with the manager's details and reasons.
         ImpactAssessment assessment = new ImpactAssessment();
 
         assessment.setProjectChange(new ProjectChange(
